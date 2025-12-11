@@ -1,0 +1,38 @@
+version: "3.8"
+services:
+  mongo:
+    image: mongo:latest
+    container_name: dev_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  mongo-express:
+    image: mongo-express
+    container_name: dev_mongo_express
+    environment:
+      ME_CONFIG_MONGODB_SERVER: mongo
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: pass
+    ports:
+      - "8081:8081"
+    depends_on:
+      - mongo
+
+  backend:
+    build: .
+    container_name: dev_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017
+      - MASTER_DB=master
+      - JWT_SECRET=super_secret_key
+      - JWT_ALGORITHM=HS256
+      - JWT_EXPIRE_MINUTES=60
+    depends_on:
+      - mongo
+
+volumes:
+  mongo_data:
