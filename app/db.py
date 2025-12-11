@@ -3,6 +3,14 @@ from .config import settings
 
 client = AsyncIOMotorClient(settings.MONGO_URI)
 master_db = client[settings.MASTER_DB]
+# after you have `master_db = mongo_client[settings.MASTER_DB]`
+# ensure unique email index on startup
+try:
+    master_db.admins.create_index("email", unique=True)
+except Exception as e:
+    # log or ignore if index exists
+    print("index create:", e)
+
 # we'll use other DBs/collections via client as needed
 mongo_client = client
 # app/db.py (example)
